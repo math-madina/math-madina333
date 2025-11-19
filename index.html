@@ -1,0 +1,406 @@
+﻿<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<title>Math Madina</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f2f6fa;
+    display: flex;
+    flex-direction: row;
+}
+
+/* Сол жақ меню */
+.sidebar {
+    width: 240px;
+    background: #1f2d3a;
+    color: white;
+    height: 100vh;
+    padding-top: 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    overflow-y: auto;
+    transition: all 0.3s ease;
+}
+.sidebar h2 {
+    text-align: center;
+    margin: 0 0 20px 0;
+    font-size: 20px;
+}
+.sidebar button {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    background: none;
+    color: white;
+    cursor: pointer;
+    text-align: left;
+    padding-left: 20px;
+    font-size: 16px;
+    transition: background 0.2s;
+}
+.sidebar button:hover {
+    background: #2e4256;
+}
+
+/* Негізгі бет бөлігі */
+.main {
+    margin-left: 260px;
+    padding: 20px;
+    width: calc(100% - 260px);
+    transition: margin 0.3s ease;
+}
+
+h1 {
+    color: #233040;
+}
+
+/* Контейнерлер */
+.hidden {
+    display: none;
+}
+
+/* Cards */
+.card {
+    background: white;
+    padding: 15px;
+    margin-bottom: 15px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.1);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 12px rgba(0,0,0,.15);
+}
+
+.term-image {
+    width: 100%;
+    max-width: 140px;
+    height: 80px;
+    background: #e5e8ec;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius:6px;
+    margin-top: 8px;
+}
+
+/* Сәйкестендіру */
+.match-box {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+.match-col {
+    flex: 1;
+    min-width: 140px;
+}
+.match-col button {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: white;
+    cursor:pointer;
+    margin-bottom: 8px;
+    white-space: normal;
+    word-wrap: break-word;
+    transition: background 0.2s, transform 0.1s;
+}
+.match-col button:hover {
+    background: #dfe9ff;
+    transform: translateY(-1px);
+}
+
+/* Тест */
+.test-option {
+    width: 100%;
+    padding: 12px;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    background: white;
+    cursor: pointer;
+    margin-bottom: 8px;
+    text-align:left;
+    transition: background 0.2s, transform 0.1s;
+}
+.test-option:hover {
+    background: #dfe9ff;
+    transform: translateY(-1px);
+}
+
+/* ======== Мобильді үйлесімділік ======== */
+@media (max-width: 768px) {
+    body {
+        flex-direction: column;
+    }
+    .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+    }
+    .main {
+        margin-left: 0;
+        width: 100%;
+        padding: 10px;
+    }
+    .match-box {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    .match-col {
+        flex: 1 1 48%;
+        min-width: 120px;
+    }
+    .term-image {
+        max-width: 100%;
+        height: auto;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>Math Madina</h2>
+    <button onclick="showSection('dict')">📘 Сөздік</button>
+    <button onclick="showSection('match')">🧩 Сәйкестендіру</button>
+    <button onclick="showSection('test')">📝 Тест</button>
+</div>
+
+<div class="main">
+
+<!-- ===================== СӨЗДІК ===================== -->
+<div id="dict-section">
+<h1>📘 Математикалық сөздік</h1>
+<div id="dict-list"></div>
+<script>
+const dictionary = [
+  { term: "Нүкте", definition: "Геометриядағы ең кіші белгі, өлшемі жоқ.", img:"Сурет 1" },
+  { term: "Түзу", definition: "Шексіз ұзын бір өлшемді сызық.", img:"Сурет 2" },
+  { term: "Кесінді", definition: "Екі нүктемен шектелген түзу бөлігі.", img:"Сурет 3" },
+  { term: "Сәуле", definition: "Бір нүктеден басталып бір бағытта шексіз созылады.", img:"Сурет 4" },
+  { term: "1-лік кесінді", definition: "Ұзындығы 1 бірлікке тең кесінді.", img:"Сурет 5" },
+  { term: "Параллель түзулер", definition: "Бір-бірімен қиылыспайтын түзулер.", img:"Сурет 6" },
+  { term: "Бұрыш", definition: "Екі сәулеге негізделген фигура.", img:"Сурет 7" },
+  { term: "Тік бұрыш", definition: "90°-қа тең бұрыш.", img:"Сурет 8" },
+  { term: "Сүйір бұрыш", definition: "90°-тан кіші бұрыш.", img:"Сурет 9" },
+  { term: "Доғал бұрыш", definition: "90°-тан үлкен, 180°-тан кіші бұрыш.", img:"Сурет 10" },
+  { term: "Үшбұрыш", definition: "3 қабырғасы бар көпбұрыш.", img:"Сурет 11" },
+  { term: "Төртбұрыш", definition: "4 қабырғасы бар жазық фигура.", img:"Сурет 12" },
+  { term: "Тіктөртбұрыш", definition: "Қабырғалары төртбұрыш және бұрыштары 90°.", img:"Сурет 13" },
+  { term: "Квадрат", definition: "Барлық қабырғалары тең тіктөртбұрыш.", img:"Сурет 14" },
+  { term: "Шеңбер", definition: "Бірдей қашықтықтағы нүктелер жиыны.", img:"Сурет 15" },
+  { term: "Радиус", definition: "Шеңбердің центрінен оның нүктесіне дейінгі қашықтық.", img:"Сурет 16" },
+  { term: "Диаметр", definition: "Шеңберді центр арқылы қиып өтетін кесінді.", img:"Сурет 17" },
+  { term: "Жиын", definition: "Объектілердің реттелген немесе реттелмеген тобы.", img:"Сурет 18" },
+  { term: "Функция", definition: "Бір айнымалының басқа айнымалыға тәуелділігі.", img:"Сурет 19" },
+  { term: "Координата", definition: "Нүктенің жазықтықтағы орнын анықтайтын сан.", img:"Сурет 20" }
+];
+const dictList = document.getElementById("dict-list");
+dictionary.forEach(item =>{
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `<b>${item.term}</b><br>${item.definition}<div class="term-image">${item.img}</div>`;
+    dictList.appendChild(div);
+});
+</script>
+</div>
+
+<!-- ===================== СӘЙКЕСТЕНДІРУ ===================== -->
+<div id="match-section" class="hidden">
+<h1>🧩 Сәйкестендіру</h1>
+<div class="match-box">
+    <div class="match-col" id="match-left"></div>
+    <div class="match-col" id="match-right"></div>
+</div>
+<script>
+const matches = [
+  { left: "Нүкте", right: "Геометриядағы ең кіші белгі" },
+  { left: "Түзу", right: "Шексіз ұзын бір өлшемді сызық" },
+  { left: "Кесінді", right: "Екі нүктемен шектелген түзу бөлігі" },
+  { left: "Сәуле", right: "Бір нүктеден басталып бір бағытта шексіз созылады" },
+  { left: "1-лік кесінді", right: "Ұзындығы 1 бірлікке тең кесінді" },
+  { left: "Параллель түзулер", right: "Бір-бірімен қиылыспайтын түзулер" },
+  { left: "Бұрыш", right: "Екі сәулеге негізделген фигура" },
+  { left: "Тік бұрыш", right: "90°-қа тең бұрыш" },
+  { left: "Сүйір бұрыш", right: "90°-тан кіші бұрыш" },
+  { left: "Доғал бұрыш", right: "90°-тан үлкен, 180°-тан кіші бұрыш" },
+  { left: "Үшбұрыш", right: "3 қабырғасы бар көпбұрыш" },
+  { left: "Төртбұрыш", right: "4 қабырғасы бар жазық фигура" },
+  { left: "Тіктөртбұрыш", right: "Қабырғалары төртбұрыш және бұрыштары 90°" },
+  { left: "Квадрат", right: "Барлық қабырғалары тең тіктөртбұрыш" },
+  { left: "Шеңбер", right: "Бірдей қашықтықтағы нүктелер жиыны" },
+  { left: "Радиус", right: "Шеңбердің центрінен оның нүктесіне дейінгі қашықтық" },
+  { left: "Диаметр", right: "Шеңберді центр арқылы қиып өтетін кесінді" },
+  { left: "Жиын", right: "Объектілердің реттелген немесе реттелмеген тобы" },
+  { left: "Функция", right: "Бір айнымалының басқа айнымалыға тәуелділігі" },
+  { left: "Координата", right: "Нүктенің жазықтықтағы орнын анықтайтын сан" }
+];
+const leftCol = document.getElementById("match-left");
+const rightCol = document.getElementById("match-right");
+matches.forEach((item,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = item.left;
+    btn.dataset.index = index;
+    btn.onclick = ()=>selectMatch(btn,'left');
+    leftCol.appendChild(btn);
+});
+matches.forEach((item,index)=>{
+    const btn = document.createElement("button");
+    btn.textContent = item.right;
+    btn.dataset.index = index;
+    btn.onclick = ()=>selectMatch(btn,'right');
+    rightCol.appendChild(btn);
+});
+let selectedLeft = null;
+let selectedRight = null;
+function selectMatch(button,side){
+    if(side==='left') selectedLeft = button;
+    if(side==='right') selectedRight = button;
+    if(selectedLeft && selectedRight){
+        const leftIndex=selectedLeft.dataset.index;
+        const rightIndex=selectedRight.dataset.index;
+        if(leftIndex===rightIndex){
+            selectedLeft.style.background="#a3f7bf";
+            selectedRight.style.background="#a3f7bf";
+            selectedLeft.disabled=true;
+            selectedRight.disabled=true;
+        } else {
+            selectedLeft.style.background="#f7a3a3";
+            selectedRight.style.background="#f7a3a3";
+            setTimeout(()=>{
+                selectedLeft.style.background="";
+                selectedRight.style.background="";
+            },500);
+        }
+        selectedLeft=null;
+        selectedRight=null;
+    }
+}
+</script>
+</div>
+
+<!-- ===================== ТЕСТ ===================== -->
+<div id="test-section" class="hidden">
+<h1>📝 Тест</h1>
+
+<!-- Сынып батырмалары -->
+<div id="class-buttons" style="margin-bottom:15px;">
+  <button onclick="showClass(5)">5 сынып</button>
+  <button onclick="showClass(6)">6 сынып</button>
+  <button onclick="showClass(7)">7 сынып</button>
+  <button onclick="showClass(8)">8 сынып</button>
+  <button onclick="showClass(9)">9 сынып</button>
+  <button onclick="showClass(10)">10 сынып</button>
+  <button onclick="showClass(11)">11 сынып</button>
+</div>
+
+<div id="test-list"></div>
+
+<script>
+// Тест мәліметтері
+const classTests = {
+  5: [
+    {question:"5-сынып тест 1", options:["A","B","C","D"], answer:0},
+    {question:"5-сынып тест 2", options:["A","B","C","D"], answer:1},
+    {question:"5-сынып тест 3", options:["A","B","C","D"], answer:2},
+    {question:"5-сынып тест 4", options:["A","B","C","D"], answer:3},
+    {question:"5-сынып тест 5", options:["A","B","C","D"], answer:0}
+  ],
+  6: [
+    {question:"6-сынып тест 1", options:["A","B","C","D"], answer:0},
+    {question:"6-сынып тест 2", options:["A","B","C","D"], answer:1},
+    {question:"6-сынып тест 3", options:["A","B","C","D"], answer:2},
+    {question:"6-сынып тест 4", options:["A","B","C","D"], answer:3},
+    {question:"6-сынып тест 5", options:["A","B","C","D"], answer:0}
+  ],
+  7: [
+    {question:"7-сынып тест 1", options:["A","B","C","D"], answer:0},
+    {question:"7-сынып тест 2", options:["A","B","C","D"], answer:1},
+    {question:"7-сынып тест 3", options:["A","B","C","D"], answer:2},
+    {question:"7-сынып тест 4", options:["A","B","C","D"], answer:3},
+    {question:"7-сынып тест 5", options:["A","B","C","D"], answer:0}
+  ],
+  8: [
+    {question:"8-сынып тест 1", options:["A","B","C","D"], answer:0},
+    {question:"8-сынып тест 2", options:["A","B","C","D"], answer:1},
+    {question:"8-сынып тест 3", options:["A","B","C","D"], answer:2},
+    {question:"8-сынып тест 4", options:["A","B","C","D"], answer:3},
+    {question:"8-сынып тест 5", options:["A","B","C","D"], answer:0}
+  ],
+  9: [
+    {question:"9-сынып тест 1", options:["A","B","C","D"], answer:0},
+    {question:"9-сынып тест 2", options:["A","B","C","D"], answer:1},
+    {question:"9-сынып тест 3", options:["A","B","C","D"], answer:2},
+    {question:"9-сынып тест 4", options:["A","B","C","D"], answer:3},
+    {question:"9-сынып тест 5", options:["A","B","C","D"], answer:0}
+  ],
+  10: [
+    {question:"10-сынып тест 1", options:["A","B","C","D"], answer:0},
+    {question:"10-сынып тест 2", options:["A","B","C","D"], answer:1},
+    {question:"10-сынып тест 3", options:["A","B","C","D"], answer:2},
+    {question:"10-сынып тест 4", options:["A","B","C","D"], answer:3},
+    {question:"10-сынып тест 5", options:["A","B","C","D"], answer:0}
+  ],
+  11: [
+    {question:"11-сынып тест 1", options:["A","B","C","D"], answer:0},
+    {question:"11-сынып тест 2", options:["A","B","C","D"], answer:1},
+    {question:"11-сынып тест 3", options:["A","B","C","D"], answer:2},
+    {question:"11-сынып тест 4", options:["A","B","C","D"], answer:3},
+    {question:"суретке қара", options:["ия,қарадым","B","C","D"], answer:0}
+  ]
+};
+
+// Белгілі сыныпты көрсету
+function showClass(cls){
+  const testList = document.getElementById("test-list");
+  testList.innerHTML = ""; // бұрынғы тесттерді тазалау
+
+  const tests = classTests[cls];
+  tests.forEach((t,index)=>{
+    const div = document.createElement("div");
+    div.className = "card";
+    div.innerHTML = `<b>${index+1}. ${t.question}</b><br>`;
+    t.options.forEach((opt,i)=>{
+      const btn = document.createElement("button");
+      btn.className = "test-option";
+      btn.textContent = opt;
+      btn.onclick=()=>{
+        if(i===t.answer) btn.style.background="#a3f7bf";
+        else btn.style.background="#f7a3a3";
+        Array.from(div.getElementsByTagName("button")).forEach(b=>b.disabled=true);
+      };
+      div.appendChild(btn);
+    });
+    testList.appendChild(div);
+  });
+}
+
+// Бастапқыда 5 сыныптың тестін көрсету
+showClass(5);
+</script>
+</div>
+
+<!-- ===================== Жалпы JS ===================== -->
+<script>
+// Секцияны көрсету
+function showSection(section){
+    document.getElementById('dict-section').classList.add('hidden');
+    document.getElementById('match-section').classList.add('hidden');
+    document.getElementById('test-section').classList.add('hidden');
+
+    document.getElementById(section+'-section').classList.remove('hidden');
+}
+</script>
+
+</div>
+</body>
+</html>
